@@ -22,6 +22,10 @@ build/
 # ThreatHarvester response cache
 .th-cache/
 
+# TUI log file + JSON export scratch
+threatharvester.log
+th-export.json
+
 # Downloaded malware samples — never commit live malware
 /samples/
 *.elf

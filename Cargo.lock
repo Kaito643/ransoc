@@ -1961,6 +1961,7 @@ dependencies = [
  "crossterm",
  "dotenv",
  "env_logger",
+ "flate2",
  "futures",
  "log",
  "ratatui",

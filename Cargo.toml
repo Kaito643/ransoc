@@ -34,6 +34,9 @@ sha2 = "0.10"
 # (both pure-Rust) and skip the C-backed codecs (zstd/lzma/bzip2) the defaults
 # would pull in.
 zip = { version = "2.2", default-features = false, features = ["deflate", "aes-crypto"] }
+# Hybrid Analysis serves samples as single-member gzip streams (not zips);
+# miniz_oxide backend keeps this pure-Rust like the zip codecs above.
+flate2 = "1.0"
 
 # Interactive terminal UI (`threatharvester tui`).
 ratatui = "0.29"

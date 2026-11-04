@@ -14,6 +14,7 @@ use async_trait::async_trait;
 
 pub mod abuseipdb;
 pub mod greynoise;
+pub mod hybridanalysis;
 pub mod malwarebazaar;
 pub mod otx;
 pub mod ransomwhere;
@@ -108,6 +109,12 @@ pub fn from_config(config: &crate::config::Config) -> Vec<Box<dyn ThreatSource>>
             None => log::warn!("Triage disabled: TRIAGE_API_KEY not set."),
         }
     }
+    if toggles.hybridanalysis {
+        match hybridanalysis::HybridAnalysis::from_env() {
+            Some(h) => sources.push(Box::new(h)),
+            None => log::warn!("Hybrid Analysis disabled: HYBRID_ANALYSIS_KEY not set."),
+        }
+    }
     sources
 }
 
@@ -124,14 +131,41 @@ pub enum Operation {
     Download,
 }
 
+/// How a source packages the sample bytes it serves — decides the on-disk
+/// extension and how `--extract` unpacks the real binary.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SampleFormat {
+    /// abuse.ch password-protected ZIP (password `infected`). Saved as `.zip`.
+    ZipInfected,
+    /// Single-member gzip stream (Hybrid Analysis). Saved as `.gz`.
+    Gzip,
+    /// A raw, unarchived binary — nothing to extract. Saved as `.bin`.
+    Raw,
+}
+
+impl SampleFormat {
+    /// The file extension to save this format under.
+    pub fn extension(self) -> &'static str {
+        match self {
+            SampleFormat::ZipInfected => "zip",
+            SampleFormat::Gzip => "gz",
+            SampleFormat::Raw => "bin",
+        }
+    }
+
+    /// Whether `--extract` has anything to unpack for this format.
+    pub fn is_archive(self) -> bool {
+        !matches!(self, SampleFormat::Raw)
+    }
+}
+
 /// A downloaded malware sample.
 pub struct Sample {
     /// The raw bytes as served by the source.
     pub bytes: Vec<u8>,
-    /// True when `bytes` are a password-protected archive (abuse.ch ships
-    /// samples as ZIPs with the password `infected`, so live malware never
-    /// lands unpacked). A raw binary would set this to false.
-    pub archived: bool,
+    /// How `bytes` are packaged (archive vs raw), so live malware never lands
+    /// unpacked unless the user explicitly asks to extract it.
+    pub format: SampleFormat,
     /// Which source served it.
     pub source: &'static str,
 }
@@ -184,6 +218,15 @@ pub trait ThreatSource: Send + Sync {
     /// Collection: gather observations related to a threat entity, honoring
     /// the request's [`Filters`] (result caps, lookback).
     async fn search(&self, _entity: &ThreatEntity, _filters: &Filters) -> Result<Vec<Observation>> {
+        Ok(Vec::new())
+    }
+
+    /// Feed: return the observations this source has seen in the last `days`,
+    /// across every entity — the raw material for "what's active right now"
+    /// ranking (see [`crate::engine`]'s trends). Each observation should carry
+    /// its family label (in `context["malware"]`) and/or `tags` so those names
+    /// can be surfaced. Sources without a recency feed return nothing.
+    async fn feed(&self, _days: u32) -> Result<Vec<Observation>> {
         Ok(Vec::new())
     }
 }
