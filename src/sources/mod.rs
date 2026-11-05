@@ -13,6 +13,8 @@ use anyhow::Result;
 use async_trait::async_trait;
 
 pub mod abuseipdb;
+pub mod blocklistde;
+pub mod crtsh;
 pub mod greynoise;
 pub mod hashlookup;
 pub mod hybridanalysis;
@@ -20,6 +22,7 @@ pub mod internetdb;
 pub mod malwarebazaar;
 pub mod otx;
 pub mod ransomwhere;
+pub mod rdap;
 pub mod shodan;
 pub mod threatfox;
 pub mod triage;
@@ -80,6 +83,15 @@ pub fn from_config(config: &crate::config::Config) -> Vec<Box<dyn ThreatSource>>
     }
     if toggles.hashlookup {
         sources.push(Box::new(hashlookup::HashLookup::new()));
+    }
+    if toggles.blocklistde {
+        sources.push(Box::new(blocklistde::BlocklistDe::new()));
+    }
+    if toggles.crtsh {
+        sources.push(Box::new(crtsh::CrtSh::new()));
+    }
+    if toggles.rdap {
+        sources.push(Box::new(rdap::Rdap::new()));
     }
     if toggles.otx {
         match otx::AlienVaultOTX::from_env() {

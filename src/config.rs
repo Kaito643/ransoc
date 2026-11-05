@@ -56,6 +56,9 @@ pub struct SourceToggles {
     pub hybridanalysis: bool,
     pub internetdb: bool,
     pub hashlookup: bool,
+    pub blocklistde: bool,
+    pub crtsh: bool,
+    pub rdap: bool,
 }
 
 impl Default for SourceToggles {
@@ -74,6 +77,9 @@ impl Default for SourceToggles {
             hybridanalysis: true,
             internetdb: true,
             hashlookup: true,
+            blocklistde: true,
+            crtsh: true,
+            rdap: true,
         }
     }
 }
@@ -218,6 +224,7 @@ mod tests {
         let c = Config::default();
         assert!(c.sources.threatfox && c.sources.abuseipdb && c.sources.malwarebazaar);
         assert!(c.sources.greynoise && c.sources.shodan);
+        assert!(c.sources.blocklistde && c.sources.crtsh && c.sources.rdap);
         assert!(c.aliases.contains_key("Lazarus"));
     }
 
