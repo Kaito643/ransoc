@@ -54,6 +54,8 @@ pub struct SourceToggles {
     pub ransomwhere: bool,
     pub triage: bool,
     pub hybridanalysis: bool,
+    pub internetdb: bool,
+    pub hashlookup: bool,
 }
 
 impl Default for SourceToggles {
@@ -70,6 +72,8 @@ impl Default for SourceToggles {
             ransomwhere: true,
             triage: true,
             hybridanalysis: true,
+            internetdb: true,
+            hashlookup: true,
         }
     }
 }

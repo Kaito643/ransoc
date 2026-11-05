@@ -14,7 +14,9 @@ use async_trait::async_trait;
 
 pub mod abuseipdb;
 pub mod greynoise;
+pub mod hashlookup;
 pub mod hybridanalysis;
+pub mod internetdb;
 pub mod malwarebazaar;
 pub mod otx;
 pub mod ransomwhere;
@@ -72,6 +74,12 @@ pub fn from_config(config: &crate::config::Config) -> Vec<Box<dyn ThreatSource>>
     }
     if toggles.ransomwhere {
         sources.push(Box::new(ransomwhere::Ransomwhere::new()));
+    }
+    if toggles.internetdb {
+        sources.push(Box::new(internetdb::InternetDb::new()));
+    }
+    if toggles.hashlookup {
+        sources.push(Box::new(hashlookup::HashLookup::new()));
     }
     if toggles.otx {
         match otx::AlienVaultOTX::from_env() {
